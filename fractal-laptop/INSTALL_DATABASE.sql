@@ -1,8 +1,8 @@
 -- ===================================
--- FRACTAL LAPTOP-OS - DATABASE INSTALLATION
+-- FRACTAL LAPTOP-OS - DATABASE INSTALLATION (COMPLETE)
 -- ===================================
 -- Run this entire file in HeidiSQL to install all required tables
--- Version: 1.0.0
+-- Version: 1.0.0 - Complete Edition
 -- ===================================
 
 -- ===================================
@@ -26,15 +26,15 @@ COMMENT='Stores player laptop settings and data';
 -- ===================================
 -- Stores unique wallet address and balance for each player
 
-CREATE TABLE IF NOT EXISTS `crypto_wallets` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `citizenid` VARCHAR(50) NOT NULL UNIQUE COMMENT 'Player CitizenID',
-    `wallet_address` VARCHAR(64) NOT NULL UNIQUE COMMENT 'Unique 64-char wallet address (0x...)',
-    `wallet_balance` DECIMAL(15,4) DEFAULT 0.0000 COMMENT 'FBT balance in wallet',
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX(`citizenid`),
-    INDEX(`wallet_address`)
+CREATE TABLE IF NOT EXISTS crypto_wallets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL UNIQUE COMMENT 'Player CitizenID',
+    wallet_address VARCHAR(64) NOT NULL UNIQUE COMMENT 'Unique 64-char wallet address (0x...)',
+    wallet_balance DECIMAL(15,4) DEFAULT 0.0000 COMMENT 'FBT balance in wallet',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(wallet_address)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='Player crypto wallets with unique addresses';
 
@@ -43,22 +43,22 @@ COMMENT='Player crypto wallets with unique addresses';
 -- ===================================
 -- Records all crypto transactions between players
 
-CREATE TABLE IF NOT EXISTS `crypto_transactions` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `from_wallet` VARCHAR(64) NOT NULL COMMENT 'Sender wallet address',
-    `to_wallet` VARCHAR(64) NOT NULL COMMENT 'Recipient wallet address',
-    `from_citizenid` VARCHAR(50) NOT NULL COMMENT 'Sender CitizenID',
-    `to_citizenid` VARCHAR(50) NOT NULL COMMENT 'Recipient CitizenID',
-    `amount` DECIMAL(15,4) NOT NULL COMMENT 'FBT amount transferred',
-    `transaction_type` VARCHAR(50) NOT NULL COMMENT 'transfer, deposit_usb, withdraw_usb',
-    `description` VARCHAR(255) COMMENT 'Optional transaction description',
-    `status` VARCHAR(50) DEFAULT 'completed' COMMENT 'Transaction status',
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX(`from_wallet`),
-    INDEX(`to_wallet`),
-    INDEX(`from_citizenid`),
-    INDEX(`to_citizenid`),
-    INDEX(`created_at`)
+CREATE TABLE IF NOT EXISTS crypto_transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    from_wallet VARCHAR(64) NOT NULL COMMENT 'Sender wallet address',
+    to_wallet VARCHAR(64) NOT NULL COMMENT 'Recipient wallet address',
+    from_citizenid VARCHAR(50) NOT NULL COMMENT 'Sender CitizenID',
+    to_citizenid VARCHAR(50) NOT NULL COMMENT 'Recipient CitizenID',
+    amount DECIMAL(15,4) NOT NULL COMMENT 'FBT amount transferred',
+    transaction_type VARCHAR(50) NOT NULL COMMENT 'transfer, deposit_usb, withdraw_usb',
+    description VARCHAR(255) COMMENT 'Optional transaction description',
+    status VARCHAR(50) DEFAULT 'completed' COMMENT 'Transaction status',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX(from_wallet),
+    INDEX(to_wallet),
+    INDEX(from_citizenid),
+    INDEX(to_citizenid),
+    INDEX(created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='All crypto transaction history';
 
@@ -67,21 +67,21 @@ COMMENT='All crypto transaction history';
 -- ===================================
 -- Tracks money laundering operations (REQUIRES FRACTAL-CRYPTOMINER)
 
-CREATE TABLE IF NOT EXISTS `crypto_wash_operations` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `citizenid` VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
-    `business_name` VARCHAR(100) COMMENT 'Business/Job name',
-    `crypto_amount` DECIMAL(15,4) NOT NULL COMMENT 'Amount of crypto being washed',
-    `supervisor_cut` DECIMAL(5,2) DEFAULT 0.00 COMMENT 'Supervisor cut percentage',
-    `start_time` BIGINT NOT NULL COMMENT 'Unix timestamp when wash started',
-    `end_time` BIGINT NOT NULL COMMENT 'Unix timestamp when wash completes',
-    `duration_minutes` INT NOT NULL COMMENT 'How long the wash takes',
-    `status` VARCHAR(50) DEFAULT 'in_progress' COMMENT 'in_progress, completed, cancelled',
-    `completed_at` TIMESTAMP NULL,
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX(`citizenid`),
-    INDEX(`status`),
-    INDEX(`business_name`)
+CREATE TABLE IF NOT EXISTS crypto_wash_operations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
+    business_name VARCHAR(100) COMMENT 'Business/Job name',
+    crypto_amount DECIMAL(15,4) NOT NULL COMMENT 'Amount of crypto being washed',
+    supervisor_cut DECIMAL(5,2) DEFAULT 0.00 COMMENT 'Supervisor cut percentage',
+    start_time BIGINT NOT NULL COMMENT 'Unix timestamp when wash started',
+    end_time BIGINT NOT NULL COMMENT 'Unix timestamp when wash completes',
+    duration_minutes INT NOT NULL COMMENT 'How long the wash takes',
+    status VARCHAR(50) DEFAULT 'in_progress' COMMENT 'in_progress, completed, cancelled',
+    completed_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(status),
+    INDEX(business_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='Crypto money laundering operations';
 
@@ -90,14 +90,14 @@ COMMENT='Crypto money laundering operations';
 -- ===================================
 -- Stores .onion sites unlocked by players via Terminal keywords
 
-CREATE TABLE IF NOT EXISTS `unlocked_onion_sites` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `citizenid` VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
-    `site_id` INT NOT NULL COMMENT '.onion site ID from config',
-    `unlocked_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY `unique_unlock` (`citizenid`, `site_id`),
-    INDEX(`citizenid`),
-    INDEX(`site_id`)
+CREATE TABLE IF NOT EXISTS unlocked_onion_sites (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
+    site_id INT NOT NULL COMMENT '.onion site ID from config',
+    unlocked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_unlock (citizenid, site_id),
+    INDEX(citizenid),
+    INDEX(site_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='Player unlocked .onion sites via Terminal';
 
@@ -106,19 +106,19 @@ COMMENT='Player unlocked .onion sites via Terminal';
 -- ===================================
 -- Tracks purchases from Silk Road marketplace
 
-CREATE TABLE IF NOT EXISTS `silk_road_purchases` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `citizenid` VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
-    `product_id` INT NOT NULL COMMENT 'Product ID from config',
-    `product_name` VARCHAR(255) NOT NULL COMMENT 'Product name',
-    `payment_type` VARCHAR(50) NOT NULL COMMENT 'black_money or crypto',
-    `payment_amount` DECIMAL(15,4) NOT NULL COMMENT 'Amount paid',
-    `item_reward` VARCHAR(100) NOT NULL COMMENT 'Item given',
-    `item_amount` INT NOT NULL COMMENT 'Quantity given',
-    `purchased_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX(`citizenid`),
-    INDEX(`product_id`),
-    INDEX(`purchased_at`)
+CREATE TABLE IF NOT EXISTS silk_road_purchases (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
+    product_id INT NOT NULL COMMENT 'Product ID from config',
+    product_name VARCHAR(255) NOT NULL COMMENT 'Product name',
+    payment_type VARCHAR(50) NOT NULL COMMENT 'black_money or crypto',
+    payment_amount DECIMAL(15,4) NOT NULL COMMENT 'Amount paid',
+    item_reward VARCHAR(100) NOT NULL COMMENT 'Item given',
+    item_amount INT NOT NULL COMMENT 'Quantity given',
+    purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(product_id),
+    INDEX(purchased_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='Silk Road marketplace purchase history';
 
@@ -127,18 +127,18 @@ COMMENT='Silk Road marketplace purchase history';
 -- ===================================
 -- Stores forum posts for BlackHat Forums .onion site
 
-CREATE TABLE IF NOT EXISTS `blackhat_forum_posts` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `citizenid` VARCHAR(50) NOT NULL COMMENT 'Post author CitizenID',
-    `author_alias` VARCHAR(100) NOT NULL COMMENT 'Anonymous hacker alias',
-    `title` VARCHAR(255) NOT NULL COMMENT 'Post title',
-    `content` TEXT NOT NULL COMMENT 'Post content',
-    `category` VARCHAR(50) DEFAULT 'general' COMMENT 'Post category',
-    `upvotes` INT DEFAULT 0 COMMENT 'Upvote count',
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX(`citizenid`),
-    INDEX(`created_at`),
-    INDEX(`category`)
+CREATE TABLE IF NOT EXISTS blackhat_forum_posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Post author CitizenID',
+    author_alias VARCHAR(100) NOT NULL COMMENT 'Anonymous hacker alias',
+    title VARCHAR(255) NOT NULL COMMENT 'Post title',
+    content TEXT NOT NULL COMMENT 'Post content',
+    category VARCHAR(50) DEFAULT 'general' COMMENT 'Post category',
+    upvotes INT DEFAULT 0 COMMENT 'Upvote count',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(created_at),
+    INDEX(category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='BlackHat Forums posts';
 
@@ -147,52 +147,171 @@ COMMENT='BlackHat Forums posts';
 -- ===================================
 -- Stores comments on forum posts
 
-CREATE TABLE IF NOT EXISTS `blackhat_forum_comments` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `post_id` INT NOT NULL COMMENT 'Parent post ID',
-    `citizenid` VARCHAR(50) NOT NULL COMMENT 'Comment author CitizenID',
-    `author_alias` VARCHAR(100) NOT NULL COMMENT 'Anonymous hacker alias',
-    `content` TEXT NOT NULL COMMENT 'Comment content',
-    `upvotes` INT DEFAULT 0 COMMENT 'Upvote count',
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (`post_id`) REFERENCES `blackhat_forum_posts`(`id`) ON DELETE CASCADE,
-    INDEX(`post_id`),
-    INDEX(`citizenid`),
-    INDEX(`created_at`)
+CREATE TABLE IF NOT EXISTS blackhat_forum_comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL COMMENT 'Parent post ID',
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Comment author CitizenID',
+    author_alias VARCHAR(100) NOT NULL COMMENT 'Anonymous hacker alias',
+    content TEXT NOT NULL COMMENT 'Comment content',
+    upvotes INT DEFAULT 0 COMMENT 'Upvote count',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES blackhat_forum_posts(id) ON DELETE CASCADE,
+    INDEX(post_id),
+    INDEX(citizenid),
+    INDEX(created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 COMMENT='BlackHat Forums comments';
 
 -- ===================================
--- TABLE 9: BOSS MENU DATA (OPTIONAL)
+-- TABLE 9: LAPTOP NOTES
 -- ===================================
--- Stores society/business data for Boss Menu app
+-- Stores personal notes created by players in the Laptop OS Notes App
 
-CREATE TABLE IF NOT EXISTS `boss_menu_transactions` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `society` VARCHAR(50) NOT NULL COMMENT 'Society/Business name',
-    `type` VARCHAR(50) NOT NULL COMMENT 'deposit, withdraw, payment',
-    `amount` DECIMAL(15,2) NOT NULL,
-    `citizen_id` VARCHAR(50) COMMENT 'Who performed the transaction',
-    `description` VARCHAR(255),
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX(`society`),
-    INDEX(`created_at`)
+CREATE TABLE IF NOT EXISTS laptop_notes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Note author CitizenID',
+    title VARCHAR(255) NOT NULL COMMENT 'Note title',
+    content LONGTEXT NOT NULL COMMENT 'Note content',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-COMMENT='Boss menu transaction history';
+COMMENT='Player personal notes';
+
+-- ===================================
+-- TABLE 10: BOSS MENU DATA
+-- ===================================
+-- Stores business/society data for Boss Menu app
+
+CREATE TABLE IF NOT EXISTS boss_menu_data (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    job_name VARCHAR(100) NOT NULL UNIQUE COMMENT 'Job name',
+    motd TEXT COMMENT 'Message of the Day',
+    journal LONGTEXT COMMENT 'Business journal/log',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX(job_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Boss Menu business data (MOTD, journal)';
+
+-- ===================================
+-- TABLE 11: BOSS MENU TRANSACTIONS
+-- ===================================
+-- Tracks all society/business account transactions
+
+CREATE TABLE IF NOT EXISTS boss_menu_transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    job_name VARCHAR(100) NOT NULL COMMENT 'Job name',
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Player CitizenID',
+    player_name VARCHAR(100) COMMENT 'Player name at time of transaction',
+    transaction_type VARCHAR(50) NOT NULL COMMENT 'deposit, withdraw, employee_bonus',
+    amount DECIMAL(15,2) NOT NULL COMMENT 'Transaction amount',
+    description VARCHAR(255) COMMENT 'Transaction description',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX(job_name),
+    INDEX(citizenid),
+    INDEX(transaction_type),
+    INDEX(created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Boss Menu transaction history';
+
+-- ===================================
+-- TABLE 12: BROWSER MARKETPLACE LISTINGS
+-- ===================================
+-- Stores marketplace listings from browser
+
+CREATE TABLE IF NOT EXISTS browser_marketplace_listings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Seller CitizenID',
+    item_name VARCHAR(100) NOT NULL COMMENT 'Item name',
+    price DECIMAL(15,2) NOT NULL COMMENT 'Listing price',
+    quantity INT NOT NULL COMMENT 'Quantity available',
+    description TEXT COMMENT 'Item description',
+    status VARCHAR(50) DEFAULT 'active' COMMENT 'active, sold, delisted',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(status),
+    INDEX(created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Player marketplace listings';
+
+-- ===================================
+-- TABLE 13: BROWSER JOB APPLICATIONS
+-- ===================================
+-- Stores job applications submitted through browser
+
+CREATE TABLE IF NOT EXISTS browser_job_applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL COMMENT 'Applicant CitizenID',
+    job_name VARCHAR(100) NOT NULL COMMENT 'Job applied for',
+    cover_letter TEXT COMMENT 'Application cover letter',
+    status VARCHAR(50) DEFAULT 'pending' COMMENT 'pending, accepted, rejected',
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    reviewed_by VARCHAR(50) COMMENT 'Reviewer CitizenID',
+    INDEX(citizenid),
+    INDEX(job_name),
+    INDEX(status),
+    INDEX(applied_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Job applications from browser';
+
+-- ===================================
+-- TABLE 14: BROWSER BANKING
+-- ===================================
+-- Stores banking account info and statements
+
+CREATE TABLE IF NOT EXISTS browser_banking (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(50) NOT NULL UNIQUE COMMENT 'Player CitizenID',
+    account_number VARCHAR(20) NOT NULL UNIQUE COMMENT 'Bank account number',
+    account_balance DECIMAL(15,2) DEFAULT 0.00 COMMENT 'Current bank balance',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX(citizenid),
+    INDEX(account_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Browser banking account info';
+
+-- ===================================
+-- TABLE 15: BROWSER BANKING STATEMENTS
+-- ===================================
+-- Bank transaction statements
+
+CREATE TABLE IF NOT EXISTS browser_banking_statements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    account_number VARCHAR(20) NOT NULL COMMENT 'Bank account number',
+    transaction_type VARCHAR(50) NOT NULL COMMENT 'deposit, withdrawal, transfer',
+    amount DECIMAL(15,2) NOT NULL COMMENT 'Transaction amount',
+    description VARCHAR(255) COMMENT 'Transaction description',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (account_number) REFERENCES browser_banking(account_number) ON DELETE CASCADE,
+    INDEX(account_number),
+    INDEX(created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Bank transaction statements';
 
 -- ===================================
 -- INSTALLATION COMPLETE!
 -- ===================================
--- Tables created successfully:
+-- All tables created successfully:
 -- ✅ laptop_data (player laptop settings)
 -- ✅ crypto_wallets (wallet addresses and balances)
 -- ✅ crypto_transactions (transaction history)
--- ✅ crypto_wash_operations (money laundering - requires crypto miner)
+-- ✅ crypto_wash_operations (money laundering operations)
 -- ✅ unlocked_onion_sites (terminal unlocked .onion sites)
 -- ✅ silk_road_purchases (marketplace purchase tracking)
 -- ✅ blackhat_forum_posts (forum posts)
 -- ✅ blackhat_forum_comments (forum comments)
--- ✅ boss_menu_transactions (boss menu data - optional)
+-- ✅ laptop_notes (player personal notes)
+-- ✅ boss_menu_data (business MOTD and journal)
+-- ✅ boss_menu_transactions (business transaction history)
+-- ✅ browser_marketplace_listings (marketplace listings)
+-- ✅ browser_job_applications (job applications)
+-- ✅ browser_banking (banking account info)
+-- ✅ browser_banking_statements (bank statements)
 --
 -- Your Fractal Laptop-OS script is now ready to use!
 -- ===================================
@@ -203,7 +322,8 @@ COMMENT='Boss menu transaction history';
 -- 1. These tables auto-create on server start (this is backup)
 -- 2. Safe to run multiple times (IF NOT EXISTS)
 -- 3. crypto_wash_operations requires fractal-cryptominer script
--- 4. boss_menu_transactions is optional (only if using Boss Menu app)
+-- 4. All tables include proper indexing for performance
+-- 5. Foreign key constraints are in place for data integrity
 -- ===================================
 
 -- ===================================
@@ -227,5 +347,7 @@ COMMENT='Boss menu transaction history';
 -- 4. Restart laptop-os resource
 -- 5. Check server console for errors
 -- ===================================
+
+
 
 
